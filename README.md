@@ -124,6 +124,7 @@ CredTrack aims to simplify traditional notebook-based udhaar management by provi
 - GitHub: [@m-aryan2006](https://github.com/m-aryan2006)
 - LinkedIn: [Aryan Mourya](https://www.linkedin.com/in/aryankumarmourya/)
 - Portfolio: [Visit Portfolio](https://portfolio-m-aryan.vercel.app)
+- Instagram: [Visit Instagram](https://www.instagram.com/the__ark.0)
 
 ## 📄 License
 
