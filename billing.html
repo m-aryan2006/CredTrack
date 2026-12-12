@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0E7C66">
+  <title>CredTrack — Billing</title>
+  <link rel="stylesheet" href="css/billing.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-left">
+      <div class="logo-icon">C</div>
+      <span class="logo">CredTrack</span>
+    </div>
+    <div class="nav-right">
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <button id="logoutBtn" class="btn-logout" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <h1>New Bill</h1>
+      <p>Create a customer bill, record payment status and share the bill.</p>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header"><h3>Customer</h3></div>
+
+      <label class="field-label" for="customerSearch">Search by name or phone</label>
+      <div class="autocomplete-wrap">
+        <input type="text" id="customerSearch"
+          placeholder="Type name or 10-digit phone..." autocomplete="off">
+        <div id="customerSuggestions" class="suggestions hidden"></div>
+      </div>
+
+      <div id="selectedCustomerBox" class="selected-customer hidden">
+        <div>
+          <div class="sc-name" id="scName"></div>
+          <div class="sc-phone" id="scPhone"></div>
+        </div>
+        <button class="chip-btn chip-del" type="button"
+          onclick="clearCustomer()" aria-label="Remove customer">×</button>
+      </div>
+
+      <div class="new-customer-toggle">
+        <button type="button" class="link-btn" onclick="toggleNewCustomer()">
+          + Add new customer
+        </button>
+      </div>
+
+      <div id="newCustomerBox" class="new-customer-box hidden">
+        <input type="text" id="newCustName" placeholder="Customer name" maxlength="100">
+        <input type="tel" id="newCustPhone" placeholder="Phone (10 digits)"
+          maxlength="10" inputmode="numeric">
+        <button type="button" class="btn-primary" onclick="saveNewCustomer()">
+          Save &amp; Select
+        </button>
+        <p id="newCustMsg" class="msg"></p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h3>Items</h3>
+        <span id="itemsEmpty" class="empty-text">No items yet. Add products below.</span>
+      </div>
+
+      <div class="add-item-row">
+        <div class="autocomplete-wrap item-prod-wrap">
+          <input type="text" id="itemProduct" placeholder="Product name..." autocomplete="off">
+          <div id="productSuggestions" class="suggestions hidden"></div>
+        </div>
+
+        <input type="number" id="itemQty" placeholder="Qty"
+          value="1" min="0.01" step="0.01" class="qty-input">
+
+        <input type="number" id="itemPrice" placeholder="Price"
+          min="0.01" step="0.01" class="price-input">
+
+        <button type="button" class="btn-primary" onclick="addItem()">Add</button>
+      </div>
+
+      <p id="itemMsg" class="msg"></p>
+      <div id="itemsList" class="items-list"></div>
+
+      <div class="totals">
+        <div class="total-row">
+          <span>Subtotal</span><span id="subtotal">₹0.00</span>
+        </div>
+        <div class="total-row grand">
+          <span>Grand Total</span><span id="grandTotal">₹0.00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAYMENT STATUS -->
+    <section class="panel">
+      <div class="panel-header">
+        <h3>Payment Status</h3>
+      </div>
+
+      <p class="payment-help">Customer ne is bill ka kitna payment kiya hai?</p>
+
+      <div class="payment-options">
+        <label class="payment-option">
+          <input type="radio" name="paymentStatus" value="paid" checked>
+          <span>
+            <strong>Paid in Full</strong>
+            <small>Customer ne poora payment kar diya</small>
+          </span>
+        </label>
+
+        <label class="payment-option">
+          <input type="radio" name="paymentStatus" value="udhaar">
+          <span>
+            <strong>Udhaar</strong>
+            <small>Abhi koi payment receive nahi hua</small>
+          </span>
+        </label>
+
+        <label class="payment-option">
+          <input type="radio" name="paymentStatus" value="partial">
+          <span>
+            <strong>Partial Payment</strong>
+            <small>Kuch payment mila, baaki pending hai</small>
+          </span>
+        </label>
+      </div>
+
+      <div id="partialPaymentBox" class="partial-payment-box hidden">
+        <label class="field-label" for="receivedAmount">Amount received (₹)</label>
+        <input type="number" id="receivedAmount" min="0" step="0.01"
+          placeholder="Enter received amount">
+
+        <p class="payment-help">Remaining amount automatically udhaar mein add hoga.</p>
+      </div>
+
+      <div class="payment-summary">
+        <div>
+          <span>Bill Total</span>
+          <strong id="paymentBillTotal">₹0.00</strong>
+        </div>
+        <div>
+          <span>Received</span>
+          <strong id="paymentReceived">₹0.00</strong>
+        </div>
+        <div class="remaining-row">
+          <span>Remaining Udhaar</span>
+          <strong id="paymentRemaining">₹0.00</strong>
+        </div>
+      </div>
+
+      <p id="paymentMsg" class="msg"></p>
+    </section>
+
+    <section class="panel actions-panel">
+      <button type="button" class="btn-primary btn-lg"
+        id="whatsappBtn" onclick="saveBillAndWhatsApp()">
+        💬 Save &amp; Send on WhatsApp
+      </button>
+
+      <button type="button" class="btn-secondary btn-lg"
+        id="pdfBtn" onclick="downloadPDF()">
+        ⬇ Download PDF
+      </button>
+
+      <button type="button" class="btn-secondary btn-lg"
+        onclick="printBill()">
+        🖨 Print Bill
+      </button>
+
+      <button type="button" class="btn-secondary btn-lg"
+        id="saveBillBtn" onclick="saveBillOnly()">
+        ✓ Save Bill Only
+      </button>
+    </section>
+  </main>
+
+  <!-- BILL TEMPLATE FOR PDF AND PRINT -->
+  <div id="billTemplate" class="bill-template" aria-hidden="true">
+    <div class="bt-head">
+      <div class="bt-logo">C</div>
+      <div>
+        <div class="bt-shop" id="btShopName"></div>
+        <div class="bt-date" id="btDate"></div>
+      </div>
+    </div>
+
+    <div class="bt-customer">
+      <strong>Bill To:</strong>
+      <div id="btCustName"></div>
+      <div id="btCustPhone"></div>
+    </div>
+
+    <table class="bt-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Qty</th>
+          <th>Price</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody id="btItems"></tbody>
+    </table>
+
+    <div class="bt-total">
+      <span>Grand Total</span>
+      <span id="btTotal">₹0.00</span>
+    </div>
+
+    <div class="bt-payment">
+      <div><span>Payment Status</span><strong id="btPaymentStatus"></strong></div>
+      <div><span>Amount Received</span><strong id="btReceived"></strong></div>
+      <div><span>Remaining Udhaar</span><strong id="btRemaining"></strong></div>
+    </div>
+
+    <div class="bt-footer">Thank you for your business!</div>
+  </div>
+
+  <style>
+    .payment-help {
+      color: #64748b;
+      font-size: 13px;
+      margin: 0 0 14px;
+    }
+
+    .payment-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .payment-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 14px;
+      border: 1px solid #dce5e1;
+      border-radius: 12px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .payment-option:has(input:checked) {
+      border-color: #0e7c66;
+      background: #effaf6;
+    }
+
+    .payment-option input { margin-top: 3px; accent-color: #0e7c66; }
+    .payment-option span { display: grid; gap: 5px; }
+    .payment-option strong { font-size: 14px; }
+    .payment-option small { color: #64748b; line-height: 1.4; }
+
+    .partial-payment-box {
+      margin-top: 18px;
+      padding: 15px;
+      border-radius: 12px;
+      background: #f7faf9;
+    }
+
+    .partial-payment-box input {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .payment-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+      padding: 15px;
+      border-radius: 12px;
+      background: #f7faf9;
+    }
+
+    .payment-summary > div,
+    .bt-payment > div {
+      display: grid;
+      gap: 6px;
+    }
+
+    .payment-summary span { color: #64748b; font-size: 12px; }
+    .payment-summary strong { font-size: 16px; }
+    .payment-summary .remaining-row strong { color: #b45309; }
+
+    .hidden { display: none !important; }
+
+    .bt-payment {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 15px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .bt-payment > div {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 650px) {
+      .payment-options { grid-template-columns: 1fr; }
+      .payment-summary { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script type="module" src="js/billing.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CredTrack — Track Credit. Build Trust.</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+
+      <div class="logo-wrap">
+        <div class="logo-icon">C</div>
+        <h1 class="logo">CredTrack</h1>
+      </div>
+      <p class="tagline">Track credit. Build trust.</p>
+
+      <!-- Tabs — NO inline onclick, event listeners in JS -->
+      <div class="tabs">
+        <button id="loginTab" class="tab active" type="button">Login</button>
+        <button id="signupTab" class="tab" type="button">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="form">
+        <div class="input-group">
+          <input type="email" id="loginEmail" placeholder="Email address" required autocomplete="email">
+        </div>
+        <div class="input-group">
+          <input type="password" id="loginPassword" placeholder="Password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-primary">Login</button>
+        <p id="loginMsg" class="msg"></p>
+      </form>
+
+      <!-- Signup Form -->
+      <form id="signupForm" class="form hidden">
+        <div class="input-group">
+          <input type="text" id="signupShopName" placeholder="Shop name" required autocomplete="organization">
+        </div>
+        <div class="input-group">
+          <input type="email" id="signupEmail" placeholder="Email address" required autocomplete="email">
+        </div>
+        <div class="input-group">
+          <input type="password" id="signupPassword" placeholder="Password (min 6 characters)" required minlength="6" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn-primary">Create Account</button>
+        <p id="signupMsg" class="msg"></p>
+      </form>
+
+      <p class="footer-text">Secured with Neon Auth · Built for RackItUp 2026</p>
+
+    </div>
+  </div>
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>
