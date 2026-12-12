@@ -59,7 +59,7 @@ CredTrack/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/CredTrack.git
+git clone https://github.com/m-aryan2006/CredTrack.git
 ```
 
 ### 2. Open the project directory
